@@ -577,6 +577,9 @@ document.addEventListener("visibilitychange", () => {
 
 /* ---------------- Boot ---------------- */
 
+// The Mac app loads this page from its bundle; don't offer it a download of itself.
+if (location.protocol === "file:") $("mac-download").hidden = true;
+
 const savedTheme = localStorage.getItem("hnf-theme");
 if (savedTheme) {
   document.documentElement.dataset.theme = savedTheme;
