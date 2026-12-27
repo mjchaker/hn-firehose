@@ -39,7 +39,7 @@
       </nav>
 
       <div class="topbar-actions">
-        <a id="mac-download" class="download-btn" href="https://github.com/mjchaker/hn-firehose/releases/latest" target="_blank" rel="noopener" title="Download the Mac app (macOS 12+, Apple Silicon)">Mac app ↓</a>
+        <a id="mac-download" class="download-btn" href="https://github.com/mjchaker/hn-firehose/releases/latest" target="_blank" rel="noopener" title="Download the Mac app">Mac app ↓</a>
         <button id="live-toggle" class="live-btn live" title="Pause/resume auto-refresh" aria-pressed="true">
           <span class="live-dot" aria-hidden="true"></span><span id="live-label">LIVE</span>
         </button>
@@ -49,7 +49,8 @@
   </header>
 
   <main class="layout">
-    <aside class="sidebar" aria-label="Feed filters">
+    <aside id="sidebar" class="sidebar" aria-label="Feed filters">
+      <button id="filters-toggle" class="filters-toggle" type="button" aria-expanded="false" aria-controls="sidebar"><span id="filters-label">Filters</span> &amp; RSS</button>
       <section class="panel">
         <h2 class="panel-title">Filter the firehose</h2>
 

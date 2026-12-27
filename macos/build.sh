@@ -24,8 +24,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundleName</key>              <string>HN Firehose</string>
   <key>CFBundleDisplayName</key>       <string>HN Firehose</string>
   <key>CFBundleIdentifier</key>        <string>dev.mchaker.hnfirehose</string>
-  <key>CFBundleVersion</key>           <string>1.1</string>
-  <key>CFBundleShortVersionString</key><string>1.1</string>
+  <key>CFBundleVersion</key>           <string>1.2</string>
+  <key>CFBundleShortVersionString</key><string>1.2</string>
   <key>CFBundleExecutable</key>        <string>HN Firehose</string>
   <key>CFBundlePackageType</key>       <string>APPL</string>
   <key>CFBundleIconFile</key>          <string>AppIcon</string>
@@ -51,7 +51,12 @@ rm -rf "$ICON_TMP"
 echo "==> Compiling"
 # Pin the deployment target to LSMinimumSystemVersion; otherwise swiftc uses the
 # build machine's macOS version and the app will not open on anything older.
-swiftc -O -target "$(uname -m)-apple-macos12.0" -framework Cocoa -framework WebKit main.swift -o "$CONTENTS/MacOS/HN Firehose"
+BIN_TMP="$(mktemp -d)"
+for arch in arm64 x86_64; do
+  swiftc -O -target "$arch-apple-macos12.0" -framework Cocoa -framework WebKit main.swift -o "$BIN_TMP/$arch"
+done
+lipo -create "$BIN_TMP/arm64" "$BIN_TMP/x86_64" -output "$CONTENTS/MacOS/HN Firehose"
+rm -rf "$BIN_TMP"
 
 # Sign with a Developer ID certificate when CODESIGN_IDENTITY names one
 # (CI does this before notarizing); otherwise ad-hoc sign for local use.
