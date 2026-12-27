@@ -87,3 +87,7 @@ notarizes both the app and the DMG.
 Story/comment links open in your default browser; ⌘R reloads; the window
 position is remembered. Note the web assets are copied into the bundle at
 build time, so re-run `build.sh` after editing them.
+
+## License
+
+[MIT](LICENSE)
