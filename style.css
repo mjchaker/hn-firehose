@@ -183,6 +183,23 @@ a:hover { color: var(--hn-orange); }
 }
 
 /* ---------- Sidebar ---------- */
+.filters-toggle {
+  display: none;
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-dim);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filters-toggle::before { content: "▸ "; }
+.filters-toggle[aria-expanded="true"]::before { content: "▾ "; }
+
 .sidebar {
   position: sticky;
   top: 76px;
@@ -574,6 +591,7 @@ a:hover { color: var(--hn-orange); }
 }
 
 .stream-status.error { color: #c0392b; }
+.stream-status button { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 6px; padding: 2px 10px; margin-left: 4px; cursor: pointer; }
 .stream-status[hidden] { display: none; }
 
 .scroll-sentinel {
@@ -616,11 +634,26 @@ a:hover { color: var(--hn-orange); }
   .layout { grid-template-columns: 1fr; }
   .sidebar { position: static; flex-direction: row; flex-wrap: wrap; }
   .sidebar .panel { flex: 1 1 240px; }
+  .filters-toggle { display: block; }
+  .sidebar:not(.open) .panel { display: none; }
+  .layout { margin-top: 14px; gap: 16px; }
+  .layout > * { min-width: 0; }
+
+  /* Brand and actions share the first row; feeds scroll sideways below. */
   .topbar-inner { gap: 10px; }
+  .topbar-actions { margin-left: auto; }
+  .feeds { order: 3; flex: 1 0 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .feeds::-webkit-scrollbar { display: none; }
+  .feed-tab { flex: none; }
+  .new-items-bar { top: 104px; }
 }
 
 @media (max-width: 600px) {
   .download-btn { display: none; }
+
+  /* iOS zooms the page when a focused field is smaller than 16px. */
+  .field input,
+  .field select { font-size: 16px; }
 
   /* Deep threads on narrow screens: keep the indent readable. */
   .c-children { margin-left: 2px; padding-left: 8px; }

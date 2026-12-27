@@ -91,6 +91,10 @@ jobs:
       - name: Verify bundle
         run: |
           codesign --verify --deep --strict --verbose=2 "dist/HN Firehose.app"
+          lipo "dist/HN Firehose.app/Contents/MacOS/HN Firehose" -verify_arch arm64 x86_64
+          for arch in arm64 x86_64; do
+            xcrun vtool -arch "$arch" -show-build "dist/HN Firehose.app/Contents/MacOS/HN Firehose"
+          done
           hdiutil verify dist/*.dmg
           if [ "$HAS_SIGNING" = "true" ]; then
             spctl --assess --type execute --verbose=2 "dist/HN Firehose.app"
@@ -127,7 +131,7 @@ jobs:
               echo "3. First launch: macOS will say it *could not verify \"HN Firehose\" is free of malware* because this build is not notarized. Click **Done**, then open **System Settings → Privacy & Security**, scroll to *Security*, and click **Open Anyway** next to HN Firehose. (Or run \`xattr -d com.apple.quarantine \"/Applications/HN Firehose.app\"\` in Terminal.) This is needed once."
             fi
             echo
-            echo "Requires macOS 12+ (Apple Silicon)."
+            echo "Requires macOS 12+ (Apple Silicon or Intel)."
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 

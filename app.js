@@ -3,6 +3,7 @@
 
 const API = "https://hn.algolia.com/api/v1";
 const REFRESH_MS = 60_000;
+const TIMEOUT_MS = 15_000;
 
 const FEEDS = {
   frontpage: {
@@ -73,6 +74,8 @@ const state = {
   page: 0,
   live: true,
   loading: false,
+  request: null, // AbortController of the newest feed load; older ones are stale
+  failed: null, // "feed" | "page" when the last load failed, until it is retried
   hasMore: false,
   seenIds: new Set(),
   pendingItems: [],
@@ -82,6 +85,24 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const streamEl = $("stream");
 const statusEl = $("stream-status");
+
+/* ---------------- Network ---------------- */
+
+async function fetchJson(url, controller = new AbortController()) {
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`the Hacker News API returned an error (${res.status})`);
+    return await res.json();
+  } catch (err) {
+    if (timedOut) throw new Error("the Hacker News API took too long to answer");
+    if (err instanceof TypeError) throw new Error("the Hacker News API can't be reached");
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /* ---------------- URL builders ---------------- */
 
@@ -221,9 +242,7 @@ const threadCache = new Map(); // id -> { item, at }
 async function fetchItem(id, { force = false } = {}) {
   const cached = threadCache.get(id);
   if (cached && !force && Date.now() - cached.at < THREAD_CACHE_MS) return cached.item;
-  const res = await fetch(`${API}/items/${encodeURIComponent(id)}`);
-  if (!res.ok) throw new Error(`API error ${res.status}`);
-  const item = await res.json();
+  const item = await fetchJson(`${API}/items/${encodeURIComponent(id)}`);
   threadCache.set(id, { item, at: Date.now() });
   return item;
 }
@@ -302,7 +321,7 @@ async function loadThread(container, id, kind, { force = false } = {}) {
     renderThread(container, item, kind);
     container.dataset.loaded = "1";
   } catch (err) {
-    container.innerHTML = `<div class="thread-status error">Could not load the thread (${esc(err.message)}). <button class="thread-refresh" type="button">Retry</button></div>`;
+    container.innerHTML = `<div class="thread-status error">Could not load the thread: ${esc(err.message)}. <button class="thread-refresh" type="button">Retry</button></div>`;
   }
 }
 
@@ -358,15 +377,33 @@ streamEl.addEventListener("click", (e) => {
 
 /* ---------------- Data flow ---------------- */
 
-async function fetchFeed(page = 0) {
-  const res = await fetch(algoliaUrl(page));
-  if (!res.ok) throw new Error(`API error ${res.status}`);
-  return res.json();
+function fetchFeed(page = 0, controller) {
+  return fetchJson(algoliaUrl(page), controller);
+}
+
+function showLoadError(message) {
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.textContent = "Try again";
+  retry.addEventListener("click", retryLoad);
+  statusEl.hidden = false;
+  statusEl.classList.add("error");
+  statusEl.replaceChildren(message, " ", retry);
+}
+
+function retryLoad() {
+  if (state.failed === "page") loadNextPage();
+  else loadFeed();
 }
 
 async function loadFeed({ reset = true } = {}) {
-  if (state.loading) return;
+  // A reset (new feed or filters) replaces whatever is still loading.
+  if (state.loading && !reset) return;
+  state.request?.abort();
+  const request = new AbortController();
+  state.request = request;
   state.loading = true;
+  state.failed = null;
   const feed = FEEDS[state.feed];
   if (reset) {
     state.page = 0;
@@ -379,11 +416,18 @@ async function loadFeed({ reset = true } = {}) {
     statusEl.classList.remove("error");
     statusEl.textContent = "Loading…";
     $("scroll-sentinel").hidden = true;
+  } else {
+    statusEl.hidden = true;
+    $("scroll-sentinel").hidden = false;
   }
 
   try {
-    const data = await fetchFeed(state.page);
+    const page = reset ? 0 : state.page + 1;
+    const data = await fetchFeed(page, request);
+    if (state.request !== request) return;
+    state.page = page;
     statusEl.hidden = true;
+    statusEl.classList.remove("error");
     const hits = data.hits.filter((h) => !state.seenIds.has(h.objectID));
     hits.forEach((h) => {
       state.seenIds.add(h.objectID);
@@ -397,10 +441,12 @@ async function loadFeed({ reset = true } = {}) {
     $("scroll-sentinel").hidden = !state.hasMore;
     updateStats();
   } catch (err) {
-    statusEl.hidden = false;
-    statusEl.classList.add("error");
-    statusEl.textContent = `Could not load the ${feed.title} feed (${err.message}). Retrying on next refresh.`;
+    if (state.request !== request) return;
+    state.failed = reset ? "feed" : "page";
+    $("scroll-sentinel").hidden = true;
+    showLoadError(`Could not load ${reset ? `the ${feed.title} feed` : "more items"}: ${err.message}.`);
   } finally {
+    if (state.request !== request) return;
     state.loading = false;
     // If the sentinel is still on screen (short page / tall viewport), keep filling.
     checkSentinel();
@@ -409,16 +455,20 @@ async function loadFeed({ reset = true } = {}) {
 
 function loadNextPage() {
   if (state.loading || !state.hasMore) return;
-  state.page += 1;
   loadFeed({ reset: false });
 }
 
 async function pollForNew() {
-  if (!state.live || document.hidden) return;
+  if (!state.live || document.hidden || state.loading) return;
+  if (state.failed === "feed") { loadFeed(); return; }
+  const request = state.request;
   try {
     const data = await fetchFeed(0);
+    // The feed or filters changed while this was in flight.
+    if (state.request !== request) return;
     const fresh = data.hits.filter((h) => !state.seenIds.has(h.objectID));
     if (!fresh.length) { updateStats(); return; }
+    if (!state.failed) statusEl.hidden = true; // clears "No items match"
 
     if (window.scrollY < 80) {
       prependItems(fresh);
@@ -481,6 +531,8 @@ function readFilters() {
   state.points = Math.max(0, parseInt($("filter-points").value, 10) || 0);
   state.comments = Math.max(0, parseInt($("filter-comments").value, 10) || 0);
   state.count = parseInt($("filter-count").value, 10) || 30;
+  const active = !!(state.q || state.points || state.comments);
+  $("filters-label").textContent = active ? "Filters (on)" : "Filters";
 }
 
 function startPolling() {
@@ -495,8 +547,19 @@ $("feed-nav").addEventListener("click", (e) => {
 
 $("apply-filters").addEventListener("click", () => {
   readFilters();
+  setFiltersOpen(false);
   updateRssPanel();
   loadFeed();
+});
+
+/* Narrow screens collapse the sidebar behind a button so stories come first. */
+function setFiltersOpen(open) {
+  $("sidebar").classList.toggle("open", open);
+  $("filters-toggle").setAttribute("aria-expanded", String(open));
+}
+
+$("filters-toggle").addEventListener("click", () => {
+  setFiltersOpen(!$("sidebar").classList.contains("open"));
 });
 
 $("filter-q").addEventListener("keydown", (e) => {
@@ -520,7 +583,7 @@ function nearSentinel() {
 }
 
 function checkSentinel() {
-  if (state.hasMore && !state.loading && nearSentinel()) loadNextPage();
+  if (state.hasMore && !state.loading && !state.failed && nearSentinel()) loadNextPage();
 }
 
 if ("IntersectionObserver" in window) {

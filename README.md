@@ -60,7 +60,7 @@ A native macOS wrapper (AppKit + WKWebView, no Electron) lives in `macos/`:
 open "dist/HN Firehose.app"
 ```
 
-The build compiles `macos/main.swift`, renders the app icon, copies the three
+The build compiles `macos/main.swift` for Apple Silicon and Intel, renders the app icon, copies the three
 web files into the bundle, and ad-hoc signs it. To package a shareable disk
 image (`dist/HN-Firehose-<version>.dmg`, with the usual drag-to-Applications
 layout):
@@ -87,3 +87,7 @@ notarizes both the app and the DMG.
 Story/comment links open in your default browser; ⌘R reloads; the window
 position is remembered. Note the web assets are copied into the bundle at
 build time, so re-run `build.sh` after editing them.
+
+## License
+
+[MIT](LICENSE)
