@@ -49,7 +49,9 @@ iconutil -c icns "$ICONSET" -o "$CONTENTS/Resources/AppIcon.icns"
 rm -rf "$ICON_TMP"
 
 echo "==> Compiling"
-swiftc -O -framework Cocoa -framework WebKit main.swift -o "$CONTENTS/MacOS/HN Firehose"
+# Pin the deployment target to LSMinimumSystemVersion; otherwise swiftc uses the
+# build machine's macOS version and the app will not open on anything older.
+swiftc -O -target "$(uname -m)-apple-macos12.0" -framework Cocoa -framework WebKit main.swift -o "$CONTENTS/MacOS/HN Firehose"
 
 # Sign with a Developer ID certificate when CODESIGN_IDENTITY names one
 # (CI does this before notarizing); otherwise ad-hoc sign for local use.
