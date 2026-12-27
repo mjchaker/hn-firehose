@@ -3,6 +3,9 @@
 A live, zero-build Hacker News reader inspired by the firehose feeds of
 [hnrss](https://hnrss.github.io/).
 
+**[Try it in your browser](https://mjchaker.github.io/hn-firehose/)** or
+[download the Mac app](https://github.com/mjchaker/hn-firehose/releases/latest).
+
 ![HN Firehose showing the live front page feed](docs/screenshot.png)
 
 ## Feeds
@@ -44,6 +47,9 @@ python3 -m http.server 4173
 ```
 
 then open <http://localhost:4173>. Any static file server works.
+
+The hosted copy is GitHub Pages serving the root of `main`, so merging to `main`
+publishes it.
 
 ## Mac app
 
