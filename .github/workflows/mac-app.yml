@@ -70,9 +70,9 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
-          ditto -c -k --keepParent "dist/HN Firehose.app" "$RUNNER_TEMP/app.zip"
+          ditto -c -k --keepParent "dist/HN River.app" "$RUNNER_TEMP/app.zip"
           xcrun notarytool submit "$RUNNER_TEMP/app.zip" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
-          xcrun stapler staple "dist/HN Firehose.app"
+          xcrun stapler staple "dist/HN River.app"
 
       - name: Package DMG
         run: SKIP_BUILD=1 ./macos/make-dmg.sh
@@ -90,14 +90,14 @@ jobs:
 
       - name: Verify bundle
         run: |
-          codesign --verify --deep --strict --verbose=2 "dist/HN Firehose.app"
-          lipo "dist/HN Firehose.app/Contents/MacOS/HN Firehose" -verify_arch arm64 x86_64
+          codesign --verify --deep --strict --verbose=2 "dist/HN River.app"
+          lipo "dist/HN River.app/Contents/MacOS/HN River" -verify_arch arm64 x86_64
           for arch in arm64 x86_64; do
-            xcrun vtool -arch "$arch" -show-build "dist/HN Firehose.app/Contents/MacOS/HN Firehose"
+            xcrun vtool -arch "$arch" -show-build "dist/HN River.app/Contents/MacOS/HN River"
           done
           hdiutil verify dist/*.dmg
           if [ "$HAS_SIGNING" = "true" ]; then
-            spctl --assess --type execute --verbose=2 "dist/HN Firehose.app"
+            spctl --assess --type execute --verbose=2 "dist/HN River.app"
             xcrun stapler validate dist/*.dmg
           fi
           ls -la dist
@@ -105,7 +105,7 @@ jobs:
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HN-Firehose-dmg
+          name: HN-River-dmg
           path: dist/*.dmg
           if-no-files-found: error
 
@@ -114,21 +114,21 @@ jobs:
         if: env.RELEASE == 'true'
         run: |
           tag="${{ inputs.release_tag || github.ref_name }}"
-          # Name the release after the app's own version ("HN Firehose 1.1"),
+          # Name the release after the app's own version ("HN River 1.1"),
           # matching the DMG filename, rather than the tag ("v1.1.0").
-          version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "dist/HN Firehose.app/Contents/Info.plist")"
+          version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "dist/HN River.app/Contents/Info.plist")"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "name=HN Firehose $version" >> "$GITHUB_OUTPUT"
+          echo "name=HN River $version" >> "$GITHUB_OUTPUT"
           {
             echo "body<<EOF"
             echo "## Install"
             echo
             echo "1. Download the \`.dmg\` below and open it."
-            echo "2. Drag **HN Firehose** to **Applications**."
+            echo "2. Drag **HN River** to **Applications**."
             if [ "$HAS_SIGNING" = "true" ]; then
               echo "3. Open it. The app is signed with a Developer ID and notarized by Apple."
             else
-              echo "3. First launch: macOS will say it *could not verify \"HN Firehose\" is free of malware* because this build is not notarized. Click **Done**, then open **System Settings → Privacy & Security**, scroll to *Security*, and click **Open Anyway** next to HN Firehose. (Or run \`xattr -d com.apple.quarantine \"/Applications/HN Firehose.app\"\` in Terminal.) This is needed once."
+              echo "3. First launch: macOS will say it *could not verify \"HN River\" is free of malware* because this build is not notarized. Click **Done**, then open **System Settings → Privacy & Security**, scroll to *Security*, and click **Open Anyway** next to HN River. (Or run \`xattr -d com.apple.quarantine \"/Applications/HN River.app\"\` in Terminal.) This is needed once."
             fi
             echo
             echo "Requires macOS 12+ (Apple Silicon or Intel)."

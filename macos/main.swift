@@ -20,10 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
             backing: .buffered,
             defer: false
         )
-        window.title = "HN Firehose"
+        window.title = "HN River"
         window.minSize = NSSize(width: 480, height: 400)
         window.contentView = webView
-        window.setFrameAutosaveName("HNFirehoseMainWindow")
+        window.setFrameAutosaveName("HNRiverMainWindow")
         window.center()
         window.makeKeyAndOrderFront(nil)
 
@@ -73,11 +73,11 @@ func buildMenu(delegate: AppDelegate) -> NSMenu {
     let appMenuItem = NSMenuItem()
     mainMenu.addItem(appMenuItem)
     let appMenu = NSMenu()
-    appMenu.addItem(withTitle: "About HN Firehose",
+    appMenu.addItem(withTitle: "About HN River",
                     action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
     appMenu.addItem(.separator())
-    appMenu.addItem(withTitle: "Hide HN Firehose", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-    appMenu.addItem(withTitle: "Quit HN Firehose", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    appMenu.addItem(withTitle: "Hide HN River", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+    appMenu.addItem(withTitle: "Quit HN River", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     appMenuItem.submenu = appMenu
 
     let editMenuItem = NSMenuItem()

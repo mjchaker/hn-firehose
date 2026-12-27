@@ -1,12 +1,12 @@
-# HN Firehose
+# HN River
 
 A live, zero-build Hacker News reader inspired by the firehose feeds of
 [hnrss](https://hnrss.github.io/).
 
-**[Try it in your browser](https://mjchaker.github.io/hn-firehose/)** or
-[download the Mac app](https://github.com/mjchaker/hn-firehose/releases/latest).
+**[Try it in your browser](https://mjchaker.github.io/hn-river/)** or
+[download the Mac app](https://github.com/mjchaker/hn-river/releases/latest).
 
-![HN Firehose showing the live front page feed](docs/screenshot.png)
+![HN River showing the live front page feed](docs/screenshot.png)
 
 ## Feeds
 
@@ -27,7 +27,7 @@ Mirrors the hnrss feed catalog as live in-page streams:
 - **hnrss-style filters** — `q=` keyword search, `points=` minimum score,
   `comments=` minimum comment count, `count=` page size.
 - **Inline comment threads** — click a story's comment count (or "replies" on
-  a comment in the firehose) to read the full nested thread right in the
+  a comment in the stream) to read the full nested thread right in the
   stream: collapsible sub-threads, permalinks, refresh, no page hop to HN.
 - **Infinite scroll** — older pages load automatically as you approach the
   bottom of the stream.
@@ -57,12 +57,12 @@ A native macOS wrapper (AppKit + WKWebView, no Electron) lives in `macos/`:
 
 ```
 ./macos/build.sh
-open "dist/HN Firehose.app"
+open "dist/HN River.app"
 ```
 
 The build compiles `macos/main.swift` for Apple Silicon and Intel, renders the app icon, copies the three
 web files into the bundle, and ad-hoc signs it. To package a shareable disk
-image (`dist/HN-Firehose-<version>.dmg`, with the usual drag-to-Applications
+image (`dist/HN-River-<version>.dmg`, with the usual drag-to-Applications
 layout):
 
 ```
@@ -75,10 +75,10 @@ attaches it to the release when a `v*` tag is pushed. Running the workflow by
 hand with a tag name (e.g. `v1.1.0`) creates that tag and release for you.
 
 Local builds are ad-hoc signed, not notarized, so on first launch macOS says
-it "could not verify HN Firehose is free of malware". Click **Done**, then go
+it "could not verify HN River is free of malware". Click **Done**, then go
 to **System Settings → Privacy & Security**, scroll to *Security* and click
 **Open Anyway** (or run
-`xattr -d com.apple.quarantine "/Applications/HN Firehose.app"`). On macOS 15
+`xattr -d com.apple.quarantine "/Applications/HN River.app"`). On macOS 15
 and later right-click → Open no longer bypasses this. To ship builds that open
 without any warning, add the Apple developer secrets listed at the top of
 `.github/workflows/mac-app.yml`; the workflow then signs with Developer ID and

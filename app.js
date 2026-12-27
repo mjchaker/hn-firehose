@@ -1,4 +1,4 @@
-/* HN Firehose — a live Hacker News reader inspired by hnrss.
+/* HN River — a live Hacker News reader inspired by hnrss.
    Data: Algolia HN Search API (same source hnrss is built on). */
 
 const API = "https://hn.algolia.com/api/v1";
@@ -16,7 +16,7 @@ const FEEDS = {
   },
   newest: {
     title: "Newest",
-    desc: "The firehose: every new post, as it is submitted.",
+    desc: "Every new post, as it is submitted.",
     endpoint: "search_by_date",
     tags: "story",
     hnrss: "newest",
@@ -24,7 +24,7 @@ const FEEDS = {
   },
   newcomments: {
     title: "New Comments",
-    desc: "The comment firehose: every new comment, site-wide.",
+    desc: "Every new comment, site-wide.",
     endpoint: "search_by_date",
     tags: "comment",
     hnrss: "newcomments",
@@ -367,7 +367,7 @@ streamEl.addEventListener("click", (e) => {
     return;
   }
 
-  // Firehose comment previews are clamped to a few lines; click to read the whole thing.
+  // Comment previews in the stream are clamped to a few lines; click to read the whole thing.
   const preview = e.target.closest(".comment-body.clamped, .comment-body.expanded");
   if (preview && !e.target.closest("a")) {
     preview.classList.toggle("clamped");

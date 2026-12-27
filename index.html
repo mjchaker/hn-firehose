@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HN Firehose — a live Hacker News reader</title>
-  <meta name="description" content="A live firehose reader for Hacker News, inspired by hnrss. Streams of newest posts, new comments and the front page, with hnrss-style filters." />
-  <link rel="canonical" href="https://mjchaker.github.io/hn-firehose/" />
+  <title>HN River — a live Hacker News reader</title>
+  <meta name="description" content="A live reader for Hacker News, inspired by hnrss. Streams of newest posts, new comments and the front page, with hnrss-style filters." />
+  <link rel="canonical" href="https://mjchaker.github.io/hn-river/" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="HN Firehose" />
-  <meta property="og:title" content="HN Firehose — a live Hacker News reader" />
+  <meta property="og:site_name" content="HN River" />
+  <meta property="og:title" content="HN River — a live Hacker News reader" />
   <meta property="og:description" content="Watch Hacker News update live, with filters and inline comment threads. On the web and as a native Mac app." />
-  <meta property="og:url" content="https://mjchaker.github.io/hn-firehose/" />
-  <meta property="og:image" content="https://mjchaker.github.io/hn-firehose/docs/social-preview.png" />
+  <meta property="og:url" content="https://mjchaker.github.io/hn-river/" />
+  <meta property="og:image" content="https://mjchaker.github.io/hn-river/docs/social-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="HN Firehose showing the live Hacker News front page feed" />
+  <meta property="og:image:alt" content="HN River showing the live Hacker News front page feed" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23ff6600'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Verdana' fill='white'>Y</text></svg>" />
   <link rel="preconnect" href="https://hn.algolia.com" crossorigin />
@@ -25,10 +25,10 @@
     <div class="topbar-inner">
       <a class="brand" href="#" id="brand">
         <span class="brand-mark">Y</span>
-        <span class="brand-name">HN <em>Firehose</em></span>
+        <span class="brand-name">HN <em>River</em></span>
       </a>
 
-      <nav class="feeds" id="feed-nav" aria-label="Firehose feeds">
+      <nav class="feeds" id="feed-nav" aria-label="Feeds">
         <button class="feed-tab active" data-feed="frontpage">Front Page</button>
         <button class="feed-tab" data-feed="newest">Newest</button>
         <button class="feed-tab" data-feed="newcomments">New Comments</button>
@@ -39,7 +39,7 @@
       </nav>
 
       <div class="topbar-actions">
-        <a id="mac-download" class="download-btn" href="https://github.com/mjchaker/hn-firehose/releases/latest" target="_blank" rel="noopener" title="Download the Mac app">Mac app ↓</a>
+        <a id="mac-download" class="download-btn" href="https://github.com/mjchaker/hn-river/releases/latest" target="_blank" rel="noopener" title="Download the Mac app">Mac app ↓</a>
         <button id="live-toggle" class="live-btn live" title="Pause/resume auto-refresh" aria-pressed="true">
           <span class="live-dot" aria-hidden="true"></span><span id="live-label">LIVE</span>
         </button>
@@ -52,7 +52,7 @@
     <aside id="sidebar" class="sidebar" aria-label="Feed filters">
       <button id="filters-toggle" class="filters-toggle" type="button" aria-expanded="false" aria-controls="sidebar"><span id="filters-label">Filters</span> &amp; RSS</button>
       <section class="panel">
-        <h2 class="panel-title">Filter the firehose</h2>
+        <h2 class="panel-title">Filter the river</h2>
 
         <label class="field">
           <span class="field-label">Search <code>q=</code></span>
@@ -120,7 +120,7 @@
   </main>
 
   <footer class="footer">
-    <p>Data from the <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia HN API</a> · feed design inspired by <a href="https://hnrss.github.io/" target="_blank" rel="noopener">hnrss</a> · <a href="https://github.com/mjchaker/hn-firehose" target="_blank" rel="noopener">source</a> · not affiliated with Y&nbsp;Combinator</p>
+    <p>Data from the <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia HN API</a> · feed design inspired by <a href="https://hnrss.github.io/" target="_blank" rel="noopener">hnrss</a> · <a href="https://github.com/mjchaker/hn-river" target="_blank" rel="noopener">source</a> · not affiliated with Y&nbsp;Combinator</p>
   </footer>
 
   <script src="app.js"></script>
