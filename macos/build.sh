@@ -1,11 +1,11 @@
 #!/bin/bash
-# Builds dist/HN Firehose.app — a native WKWebView wrapper around the site.
+# Builds dist/HN River.app — a native WKWebView wrapper around the site.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
 DIST="$ROOT/dist"
-APP="$DIST/HN Firehose.app"
+APP="$DIST/HN River.app"
 CONTENTS="$APP/Contents"
 
 echo "==> Cleaning"
@@ -21,12 +21,12 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key>              <string>HN Firehose</string>
-  <key>CFBundleDisplayName</key>       <string>HN Firehose</string>
-  <key>CFBundleIdentifier</key>        <string>dev.mchaker.hnfirehose</string>
-  <key>CFBundleVersion</key>           <string>1.2</string>
-  <key>CFBundleShortVersionString</key><string>1.2</string>
-  <key>CFBundleExecutable</key>        <string>HN Firehose</string>
+  <key>CFBundleName</key>              <string>HN River</string>
+  <key>CFBundleDisplayName</key>       <string>HN River</string>
+  <key>CFBundleIdentifier</key>        <string>dev.mchaker.hnriver</string>
+  <key>CFBundleVersion</key>           <string>1.3</string>
+  <key>CFBundleShortVersionString</key><string>1.3</string>
+  <key>CFBundleExecutable</key>        <string>HN River</string>
   <key>CFBundlePackageType</key>       <string>APPL</string>
   <key>CFBundleIconFile</key>          <string>AppIcon</string>
   <key>LSMinimumSystemVersion</key>    <string>12.0</string>
@@ -55,7 +55,7 @@ BIN_TMP="$(mktemp -d)"
 for arch in arm64 x86_64; do
   swiftc -O -target "$arch-apple-macos12.0" -framework Cocoa -framework WebKit main.swift -o "$BIN_TMP/$arch"
 done
-lipo -create "$BIN_TMP/arm64" "$BIN_TMP/x86_64" -output "$CONTENTS/MacOS/HN Firehose"
+lipo -create "$BIN_TMP/arm64" "$BIN_TMP/x86_64" -output "$CONTENTS/MacOS/HN River"
 rm -rf "$BIN_TMP"
 
 # Sign with a Developer ID certificate when CODESIGN_IDENTITY names one

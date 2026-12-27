@@ -1,11 +1,11 @@
 #!/bin/bash
-# Packages dist/HN Firehose.app into a shareable DMG with a drag-to-Applications layout.
+# Packages dist/HN River.app into a shareable DMG with a drag-to-Applications layout.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
 DIST="$ROOT/dist"
-APP="$DIST/HN Firehose.app"
+APP="$DIST/HN River.app"
 
 # Package a fresh build unless the caller already built (and possibly
 # notarized) the app and just wants it wrapped: SKIP_BUILD=1 ./make-dmg.sh
@@ -17,7 +17,7 @@ fi
 # checkout PlistBuddy would otherwise print "File Doesn't Exist, Will Create:
 # <path>" to stdout and that text would end up in the DMG filename.
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
-DMG="$DIST/HN-Firehose-$VERSION.dmg"
+DMG="$DIST/HN-River-$VERSION.dmg"
 
 echo "==> Staging DMG contents"
 STAGE="$(mktemp -d)"
@@ -30,7 +30,7 @@ rm -f "$DMG"
 # hdiutil occasionally reports "Resource busy" while the staging folder is
 # still being indexed (seen on CI runners); retry a few times before giving up.
 for attempt in 1 2 3; do
-  if hdiutil create -volname "HN Firehose" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"; then
+  if hdiutil create -volname "HN River" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"; then
     break
   fi
   [ "$attempt" -eq 3 ] && { echo "hdiutil create failed after $attempt attempts" >&2; exit 1; }
