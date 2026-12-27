@@ -114,10 +114,14 @@ function algoliaUrl(page = 0) {
   p.set("page", String(page));
   if (state.q) p.set("query", state.q);
 
-  const numeric = [];
+  // The same URL can keep returning the same answer for about five minutes, so
+  // a 60s poll would find nothing new. This filter matches every item (its limit
+  // is a day ahead) but changes each minute, which makes each poll a new request.
+  const minute = Math.floor(Date.now() / 60_000);
+  const numeric = [`created_at_i<${(minute + 24 * 60) * 60}`];
   if (state.points > 0) numeric.push(`points>=${state.points}`);
   if (state.comments > 0 && !feed.isComments) numeric.push(`num_comments>=${state.comments}`);
-  if (numeric.length) p.set("numericFilters", numeric.join(","));
+  p.set("numericFilters", numeric.join(","));
 
   return `${API}/${feed.endpoint}?${p}`;
 }
