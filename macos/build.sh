@@ -24,8 +24,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundleName</key>              <string>HN River</string>
   <key>CFBundleDisplayName</key>       <string>HN River</string>
   <key>CFBundleIdentifier</key>        <string>dev.mchaker.hnriver</string>
-  <key>CFBundleVersion</key>           <string>1.3</string>
-  <key>CFBundleShortVersionString</key><string>1.3</string>
+  <key>CFBundleVersion</key>           <string>1.4</string>
+  <key>CFBundleShortVersionString</key><string>1.4</string>
   <key>CFBundleExecutable</key>        <string>HN River</string>
   <key>CFBundlePackageType</key>       <string>APPL</string>
   <key>CFBundleIconFile</key>          <string>AppIcon</string>
